@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Maintenance Interval Strategy</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for Premium Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            950: '#052e16',
+                        },
+                        accent: {
+                            500: '#a855f7',
+                            600: '#9333ea',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .slide {
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+        .slide-hidden {
+            opacity: 0;
+            transform: translateX(40px);
+            pointer-events: none;
+            position: absolute;
+            width: 100%;
+        }
+        .slide-visible {
+            opacity: 1;
+            transform: translateX(0);
+            position: relative;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-brand-500 selection:text-slate-950">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-brand-500/10 rounded-lg text-brand-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">Reliability Engineering</h1>
+                <p class="text-xs text-slate-400">Executive Summary Presentation</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="px-3 py-1 text-xs font-semibold bg-slate-800 border border-slate-700 rounded-full text-slate-300">
+                Topic: Cost &amp; Downtime Optimization
+            </span>
+            <button onclick="toggleDarkMode()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-200 transition-colors" title="Toggle Theme">
+                <svg id="theme-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 110 8 4 4 0 010-8z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Slide Container -->
+    <main class="flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto p-4 md:p-8">
+        
+        <!-- Slide 1: Cover & Strategic Imperative -->
+        <div id="slide-1" class="slide slide-visible grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[65vh]">
+            <div class="lg:col-span-7 space-y-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full">Slide 1 of 5</span>
+                <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white">
+                    Optimizing Asset Maintenance Intervals
+                </h2>
+                <p class="text-lg text-slate-300 leading-relaxed">
+                    Balancing the financial tightrope between premature scheduled interventions and catastrophic unplanned breakdowns for critical, large-scale industrial assets.
+                </p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2 hover:border-slate-700 transition-colors">
+                        <div class="text-brand-500 font-bold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+                            Reactive State Loss
+                        </div>
+                        <p class="text-sm text-slate-400">Extreme corrective labor, replacement expediting costs, and crippling operational downtime penalties.</p>
+                    </div>
+                    <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2 hover:border-slate-700 transition-colors">
+                        <div class="text-accent-500 font-bold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-accent-500"></span>
+                            Hyper-Proactive Loss
+                        </div>
+                        <p class="text-sm text-slate-400">Unused residual component life discarded, bloated scheduled outage hours, and maintenance-induced failures.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[350px]">
+                <div class="absolute inset-0 bg-gradient-to-tr from-brand-500/5 to-transparent pointer-events-none"></div>
+                <div class="space-y-4">
+                    <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">The Strategic Balance</h3>
+                    <div class="flex items-center gap-4 text-xs font-medium text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Corrective (High Cost)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Preventive (Low Cost)</span>
+                    </div>
+                </div>
+                
+                <!-- Micro dynamic illustration -->
+                <div class="my-6 flex justify-center">
+                    <svg viewBox="0 0 400 180" class="w-full max-w-sm">
+                        <!-- Cost curves -->
+                        <path d="M 40 40 Q 150 140 360 150" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="4,4"/>
+                        <path d="M 40 145 Q 150 140 360 30" fill="none" stroke="#ef4444" stroke-width="3"/>
+                        <path d="M 40 20 Q 150 140 360 10" fill="none" stroke="#a855f7" stroke-width="4"/>
+                        
+                        <!-- Intersect marker -->
+                        <circle cx="165" cy="115" r="7" fill="#a855f7" class="animate-ping"/>
+                        <circle cx="165" cy="115" r="5" fill="#a855f7"/>
+                        
+                        <!-- Guidelines -->
+                        <line x1="165" y1="115" x2="165" y2="175" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,3" />
+                        <text x="185" y="165" fill="#a855f7" font-size="10" text-anchor="middle" dy="10" font-weight="bold">t* (Optimal Interval)</text>
+                        <text x="360" y="75" fill="#ef4444" font-size="9" text-anchor="end">Corrective Cost</text>
+                        <text x="360" y="140" fill="#22c55e" font-size="9" text-anchor="end">Preventive Cost</text>
+                    </svg>
+                </div>
+                
+                <div class="border-t border-slate-800 pt-4 text-center">
+                    <p class="text-xs text-slate-400">Our objective is to calculate and execute the precise interval <span class="text-accent-500 font-semibold">$t^*$</span> that achieves absolute minimum total operational cost.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Mathematical Reliability Foundations -->
+        <div id="slide-2" class="slide slide-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[65vh]">
+            <div class="lg:col-span-5 space-y-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full">Slide 2 of 5</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                    Weibull Failure Modeling
+                </h2>
+                <div class="text-sm text-slate-300 leading-relaxed space-y-3">
+                    <p>We utilize the 2-Parameter Weibull distribution to characterize equipment wear characteristics:</p>
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 code-font text-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">Reliability Profile:</span>
+                            <span class="font-semibold text-brand-500">$$R(t) = e^{-\left(\frac{t}{\eta}\right)^\beta}$$</span>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-800 pt-2">
+                            <span class="text-slate-400">Dynamic Hazard:</span>
+                            <span class="font-semibold text-brand-500">$$h(t) = \frac{\beta}{\eta}\left(\frac{t}{\eta}\right)^{\beta-1}$$</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Configure Asset Reliability Parameters</h3>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300 font-medium">Shape Parameter ($\beta$)</span>
+                                <span class="text-brand-500 font-bold" id="beta-val">2.0</span>
+                            </div>
+                            <input id="slider-beta" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full accent-brand-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateWeibullModel(); updateCostModel();">
+                            <p class="text-[11px] text-slate-400 mt-1" id="beta-desc">$\beta > 1$: Wear-out behavior.</p>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300 font-medium">Characteristic Life Scale ($\eta$)</span>
+                                <span class="text-brand-500 font-bold" id="eta-val">1000 hrs</span>
+                            </div>
+                            <input id="slider-eta" type="range" min="500" max="2000" step="50" value="1000" class="w-full accent-brand-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateWeibullModel(); updateCostModel();">
+                            <p class="text-[11px] text-slate-400 mt-1">Represents operating time where 63.2% of the population fails.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[420px]">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Dynamic Hazard Curve $h(t)$</h3>
+                        <span class="px-2 py-0.5 text-xs rounded bg-slate-800 text-slate-400 code-font">Calculated Live</span>
+                    </div>
+                    
+                    <div class="relative w-full h-[250px] bg-slate-950/50 rounded-xl p-4 border border-slate-800/50">
+                        <!-- SVG Live Graph -->
+                        <svg id="weibull-svg" viewBox="0 0 500 220" class="w-full h-full overflow-visible">
+                            <!-- Graph grid lines -->
+                            <line x1="40" y1="20" x2="40" y2="180" stroke="#334155" stroke-width="1" />
+                            <line x1="40" y1="180" x2="480" y2="180" stroke="#334155" stroke-width="1" />
+                            
+                            <!-- Custom grid lines -->
+                            <line x1="150" y1="20" x2="150" y2="180" stroke="#1e293b" stroke-dasharray="2,2"/>
+                            <line x1="260" y1="20" x2="260" y2="180" stroke="#1e293b" stroke-dasharray="2,2"/>
+                            <line x1="370" y1="20" x2="370" y2="180" stroke="#1e293b" stroke-dasharray="2,2"/>
+                            
+                            <!-- Axis Labels -->
+                            <text x="260" y="210" fill="#64748b" font-size="10" text-anchor="middle">Operating Time (Hours)</text>
+                            <text x="15" y="100" fill="#64748b" font-size="10" text-anchor="middle" transform="rotate(-90 15 100)">Hazard Rate h(t)</text>
+                            
+                            <!-- Main Plot Line -->
+                            <path id="weibull-path" d="" fill="none" stroke="#22c55e" stroke-width="3"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex gap-4 text-xs bg-slate-950 p-3 rounded-lg border border-slate-800">
+                    <div class="flex-1">
+                        <span class="block font-semibold text-slate-300">Failure Logic Engine Check:</span>
+                        <span class="text-slate-400" id="logic-explanation">Checking reliability profile...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: The Cost Optimization Simulation -->
+        <div id="slide-3" class="slide slide-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[65vh]">
+            <div class="lg:col-span-5 space-y-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full">Slide 3 of 5</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                    Economic Modeling: Finding $t^*$
+                </h2>
+                <div class="text-sm text-slate-300 leading-relaxed font-light">
+                    The total maintenance cost per unit time is modeled by the equation:
+                    <div class="bg-slate-900 p-3 my-2 rounded-xl border border-slate-800 text-sm code-font">
+                        $$C(t) = \frac{C_{\text{pm}} R(t) + C_{\text{cm}} \left[1 - R(t)\right]}{\int_{0}^{t} R(x) \, dx}$$
+                    </div>
+                </div>
+                
+                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-4 shadow-inner">
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-emerald-400 font-semibold">Planned PM Cost ($C_{\text{pm}}$)</span>
+                                <span class="font-bold text-slate-200" id="cpm-val">$1,000</span>
+                            </div>
+                            <input id="slider-cpm" type="range" min="100" max="5000" step="100" value="1000" class="w-full accent-emerald-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateCostModel()">
+                            <p class="text-[10px] text-slate-400 mt-1">Cost of scheduled parts, planned labor, and loss of production.</p>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-red-400 font-semibold">Unplanned Corrective Cost ($C_{\text{cm}}$)</span>
+                                <span class="font-bold text-slate-200" id="ccm-val">$10,000</span>
+                            </div>
+                            <input id="slider-ccm" type="range" min="5000" max="40000" step="500" value="10000" class="w-full accent-red-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="updateCostModel()">
+                            <p class="text-[10px] text-slate-400 mt-1">Catastrophic failure cost, emergency repair premiums, and downtime.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-emerald-950/30 border border-emerald-800/50 rounded-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-emerald-400 uppercase tracking-wider font-semibold">Optimal Interval ($t^*$)</p>
+                        <p class="text-2xl font-black text-white" id="t-star-display">420 Hrs</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Min Cost / Hour</p>
+                        <p class="text-lg font-bold text-emerald-300" id="min-cost-display">$2.41 / Hr</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[420px]">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Total Cost / Time Curve Integration</h3>
+                        <span class="px-2 py-0.5 text-xs rounded bg-slate-800 text-slate-400 code-font">Calculated Real-Time</span>
+                    </div>
+                    
+                    <div class="relative w-full h-[250px] bg-slate-950/50 rounded-xl p-4 border border-slate-800/50">
+                        <svg id="cost-svg" viewBox="0 0 500 220" class="w-full h-full overflow-visible">
+                            <!-- Graph grid lines -->
+                            <line x1="50" y1="20" x2="50" y2="180" stroke="#334155" stroke-width="1.5" />
+                            <line x1="50" y1="180" x2="480" y2="180" stroke="#334155" stroke-width="1.5" />
+                            
+                            <!-- Axis Labels -->
+                            <text x="265" y="210" fill="#64748b" font-size="10" text-anchor="middle">Replacement Interval $t$ (Hours)</text>
+                            <text x="15" y="100" fill="#64748b" font-size="10" text-anchor="middle" transform="rotate(-90 15 100)">Total Cost / Hr</text>
+                            
+                            <!-- Curves -->
+                            <path id="curve-pm" d="" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="3,3" />
+                            <path id="curve-cm" d="" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" />
+                            <path id="curve-total" d="" fill="none" stroke="#a855f7" stroke-width="3" />
+                            
+                            <!-- Optimal marker line -->
+                            <line id="opt-line" x1="50" y1="20" x2="50" y2="180" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="2,2"/>
+                            <circle id="opt-dot" cx="50" cy="180" r="5" fill="#22c55e" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 justify-around text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-2">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-1 bg-emerald-500 border-dashed border border-emerald-500"></span> PM Cost contribution</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-1 bg-red-500 border-dashed border border-red-500"></span> Corrective contribution</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-1.5 bg-accent-500"></span> Combined cost per hour $C(t)$</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Systematic implementation blueprint -->
+        <div id="slide-4" class="slide slide-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[65vh]">
+            <div class="lg:col-span-5 space-y-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full">Slide 4 of 5</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                    5-Step Implementation Framework
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed font-light">
+                    How do we scale this model into standard plant operations? We follow a structured, reliability-centered engineering deployment pipeline.
+                </p>
+                
+                <div class="space-y-3">
+                    <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-start gap-3">
+                        <div class="px-2.5 py-0.5 text-xs font-black bg-brand-500/20 text-brand-500 rounded-lg">1</div>
+                        <div>
+                            <h4 class="text-xs font-semibold text-slate-200">Asset FMEA &amp; Data Cleansing</h4>
+                            <p class="text-[11px] text-slate-400">Map failure modes from CMMS and tag critical, high-impact component wear profiles.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-start gap-3">
+                        <div class="px-2.5 py-0.5 text-xs font-black bg-brand-500/20 text-brand-500 rounded-lg">2</div>
+                        <div>
+                            <h4 class="text-xs font-semibold text-slate-200">Weibull Life Profiling</h4>
+                            <p class="text-[11px] text-slate-400">Execute Maximum Likelihood Estimates (MLE) to mathematically verify component wear-out curves.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-start gap-3">
+                        <div class="px-2.5 py-0.5 text-xs font-black bg-brand-500/20 text-brand-500 rounded-lg">3</div>
+                        <div>
+                            <h4 class="text-xs font-semibold text-slate-200">Comprehensive Cost Auditing</h4>
+                            <p class="text-[11px] text-slate-400">Establish the full burden of failure costs: including loss of yield, penalty fines, and hot-standby labor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[420px]">
+                <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-6">Asset Lifetime Management Lifecycle</h3>
+                
+                <div class="relative flex-grow flex flex-col justify-around gap-4 pl-6 border-l border-brand-500/30">
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-brand-500 border-4 border-slate-900"></div>
+                        <h4 class="text-sm font-bold text-slate-100">Step 4: Algorithm Deployment &amp; PM Revision</h4>
+                        <p class="text-xs text-slate-400 mt-1">Inject computed optimal values ($t^*$) directly into scheduled maintenance strategies</p>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-accent-500 border-4 border-slate-900"></div>
+                        <h4 class="text-sm font-bold text-slate-100">Step 5: Dynamic Shift to Predictive Maintenance</h4>
+                        <p class="text-xs text-slate-400 mt-1">Layer actual telemetry data (Oil Analysis, Thermography, Vibration IoT) over the model. Adjust the calculated static replacement window automatically as live conditions change.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl">
+                        <p class="text-xs font-bold text-brand-500 uppercase tracking-wider mb-1">Modern Digital Twin Evolution</p>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Instead of rigid static calendar plans, the future of maintenance utilizes the live-calculated age optimization math alongside continuous wear sensors to adjust scheduling in real time based on cumulative damage rules.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Business Benefits & Dynamic ROI Calculator -->
+        <div id="slide-5" class="slide slide-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[65vh]">
+            <div class="lg:col-span-5 space-y-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full">Slide 5 of 5</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                    Projected Value &amp; ROI Calculator
+                </h2>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Executing a systematic reliability-driven cost optimization framework yields direct, measurable improvements in bottom-line operational cash.
+                </p>
+                
+                <div class="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Interactive ROI Calculator</h3>
+                    
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-medium">Hourly Downtime Cost</span>
+                            <span class="text-brand-500 font-bold" id="roi-downtime-val">$10,000/hr</span>
+                        </div>
+                        <input id="slider-roi-downtime" type="range" min="1000" max="50000" step="1000" value="10000" class="w-full accent-brand-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="calculateROI()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-medium">Annual Assets Fleet Count</span>
+                            <span class="text-brand-500 font-bold" id="roi-fleet-val">5 units</span>
+                        </div>
+                        <input id="slider-roi-fleet" type="range" min="1" max="50" step="1" value="5" class="w-full accent-brand-500 bg-slate-800 h-2 rounded-lg cursor-pointer" oninput="calculateROI()">
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-3">
+                        <p class="text-xs text-slate-400">Projected Annual Savings</p>
+                        <p class="text-3xl font-black text-brand-500" id="roi-savings-display">$250,000</p>
+                        <p class="text-[10px] text-slate-500 mt-1">*Based on a conservative 25% reduction in unplanned breakdown failures.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4">Target KPI Uplift Dashboard</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asset Availability</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-black text-brand-500">&#x2B06; 4% - 8%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Elimination of long unplanned catastrophic system stalls.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MTBF</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-black text-brand-500">&#x2B06; 25% - 40%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Strategically swapping components immediately prior to wear-out curves.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MTTR</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-black text-brand-500">&#x2B07; 15% - 30%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Shift from emergency, high-stress failures to organized, planned repair kitting.</p>
+                    </div>
+
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Throughput Impact</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-black text-brand-500">&#x2B06; 5% - 10%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Direct scale increase on machine throughput speeds and performance.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-xl mt-4">
+                    <p class="text-xs text-slate-400 leading-relaxed font-light">
+                        <strong class="text-white">Bottom Line Strategy:</strong> Moving away from generic OEM guidelines to actual mathematical asset optimization saves significant operations budgets while simultaneously boosting manufacturing capacity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Slide Navigation Footer Controls -->
+    <footer class="border-t border-slate-800 bg-slate-900/90 py-4 px-6 sticky bottom-0 z-50">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <button onclick="prevSlide()" class="px-4 py-2 border border-slate-700 rounded-lg hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none text-slate-200 transition-colors text-sm font-semibold flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                Previous Slide
+            </button>
+            
+            <div class="flex items-center gap-1.5" id="slide-indicators">
+                <!-- Indicators will generate dynamically -->
+            </div>
+            
+            <button onclick="nextSlide()" class="px-5 py-2 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-500 disabled:opacity-30 disabled:pointer-events-none transition-all text-sm flex items-center gap-2 shadow-lg shadow-brand-600/20">
+                Next Slide
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- JS Logic scripts -->
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 5;
+
+        // Initialize presentation UI and KaTeX rendering
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIndicators();
+            initMath();
+            updateWeibullModel();
+            updateCostModel();
+            calculateROI();
+        });
+
+        // Initialize KaTeX auto-renderer with DOM-safe execution
+        function initMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Toggle light / dark class
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                document.body.classList.remove('bg-slate-950', 'text-slate-100');
+                document.body.classList.add('bg-slate-50', 'text-slate-900');
+                document.getElementById('theme-icon').innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />`;
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                document.body.classList.add('bg-slate-950', 'text-slate-100');
+                document.body.classList.remove('bg-slate-50', 'text-slate-900');
+                document.getElementById('theme-icon').innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 110 8 4 4 0 010-8z" />`;
+            }
+            updateWeibullModel();
+            updateCostModel();
+        }
+
+        function renderIndicators() {
+            const container = document.getElementById('slide-indicators');
+            container.innerHTML = '';
+            for (let i = 1; i <= totalSlides; i++) {
+                const indicator = document.createElement('button');
+                indicator.className = `w-2.5 h-2.5 rounded-full transition-all ${i === currentSlide ? 'bg-brand-500 w-8' : 'bg-slate-700 hover:bg-slate-500'}`;
+                indicator.onclick = () => goToSlide(i);
+                container.appendChild(indicator);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) goToSlide(currentSlide - 1);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) goToSlide(currentSlide + 1);
+        }
+
+        function goToSlide(slideIndex) {
+            document.getElementById(`slide-${currentSlide}`).classList.remove('slide-visible');
+            document.getElementById(`slide-${currentSlide}`).classList.add('slide-hidden');
+            
+            currentSlide = slideIndex;
+            
+            document.getElementById(`slide-${currentSlide}`).classList.remove('slide-hidden');
+            document.getElementById(`slide-${currentSlide}`).classList.add('slide-visible');
+            
+            renderIndicators();
+            
+            if (currentSlide === 2) {
+                setTimeout(updateWeibullModel, 50);
+            } else if (currentSlide === 3) {
+                setTimeout(updateCostModel, 50);
+            } else if (currentSlide === 5) {
+                setTimeout(calculateROI, 50);
+            }
+        }
+
+        // Slide 2 Weibull interactive rendering
+        function updateWeibullModel() {
+            const beta = parseFloat(document.getElementById('slider-beta').value);
+            const eta = parseFloat(document.getElementById('slider-eta').value);
+            
+            document.getElementById('beta-val').textContent = beta.toFixed(1);
+            document.getElementById('eta-val').textContent = `${eta} hrs`;
+            
+            const desc = document.getElementById('beta-desc');
+            const logic = document.getElementById('logic-explanation');
+            if (beta < 1) {
+                desc.textContent = "Beta < 1: Infant Mortality (early design/build defects). PM is ineffective.";
+                logic.textContent = `With Beta = ${beta.toFixed(1)}, the failure risk decreases with operation hours. Scheduled swapouts are counterproductive because they introduce newborn assembly errors.`;
+            } else if (beta === 1) {
+                desc.textContent = "Beta = 1: Constant failure rate (random). Scheduled PM provides zero reliability gains.";
+                logic.textContent = `With Beta = ${beta.toFixed(1)}, components age randomly. Replacing components early has no effect on downstream failure risk. Maintain strictly on condition/monitoring.`;
+            } else {
+                desc.textContent = "Beta > 1: Structural wearout phase. Scheduled replacement is mathematically optimal.";
+                logic.textContent = `With Beta = ${beta.toFixed(1)}, mechanical wear-out kicks in. Setting an optimized replacement interval prevents catastrophic failures before high-wear acceleration peaks.`;
+            }
+            
+            // Plot logic inside SVG
+            const svgWidth = 500;
+            const svgHeight = 220;
+            const padX = 40;
+            const padY = 180;
+            
+            let points = [];
+            for (let t = 0; t <= 2000; t += 20) {
+                let hazard = (beta / eta) * Math.pow(t / eta, beta - 1);
+                points.push({t: t, h: hazard});
+            }
+            
+            const maxH = Math.max(...points.map(p => p.h));
+            
+            let pathD = "";
+            points.forEach((p, i) => {
+                const x = padX + (p.t / 2000) * (svgWidth - padX - 20);
+                const valY = maxH > 0 ? (p.h / maxH) * (padY - 20) : 0;
+                const y = padY - valY;
+                if (i === 0) {
+                    pathD += `M ${x} ${y}`;
+                } else {
+                    pathD += ` L ${x} ${y}`;
+                }
+            });
+            
+            document.getElementById('weibull-path').setAttribute('d', pathD);
+        }
+
+        // Slide 3 Cost simulation rendering
+        function updateCostModel() {
+            const beta = parseFloat(document.getElementById('slider-beta').value);
+            const eta = parseFloat(document.getElementById('slider-eta').value);
+            const cpm = parseFloat(document.getElementById('slider-cpm').value);
+            const ccm = parseFloat(document.getElementById('slider-ccm').value);
+            
+            document.getElementById('cpm-val').textContent = `$${cpm.toLocaleString()}`;
+            document.getElementById('ccm-val').textContent = `$${ccm.toLocaleString()}`;
+            
+            function R(t) {
+                return Math.exp(-Math.pow(t / eta, beta));
+            }
+            
+            function F(t) {
+                return 1 - R(t);
+            }
+            
+            function getUptime(t) {
+                let sum = 0;
+                const steps = 100;
+                const dt = t / steps;
+                for (let i = 0; i < steps; i++) {
+                    const tVal = i * dt;
+                    sum += R(tVal) * dt;
+                }
+                return sum;
+            }
+            
+            const data = [];
+            let minCost = Infinity;
+            let optTime = 100;
+            
+            for (let t = 50; t <= 2000; t += 20) {
+                const Rt = R(t);
+                const Ft = F(t);
+                const expectedUptime = getUptime(t);
+                
+                const costPmPart = (cpm * Rt) / expectedUptime;
+                const costCmPart = (ccm * Ft) / expectedUptime;
+                const totalCost = costPmPart + costCmPart;
+                
+                if (totalCost < minCost) {
+                    minCost = totalCost;
+                    optTime = t;
+                }
+                
+                data.push({
+                    t: t,
+                    pm: costPmPart,
+                    cm: costCmPart,
+                    total: totalCost
+                });
+            }
+            
+            document.getElementById('t-star-display').textContent = `${optTime} Hrs`;
+            document.getElementById('min-cost-display').textContent = `$${minCost.toFixed(2)} / Hr`;
+            
+            const svgWidth = 500;
+            const svgHeight = 220;
+            const padX = 50;
+            const padY = 180;
+            
+            const maxCostLimit = Math.max(...data.map(d => Math.min(d.total, 150))); 
+            const minCostLimit = 0;
+            
+            function transformCoords(t, cost) {
+                const x = padX + ((t - 50) / 1950) * (svgWidth - padX - 20);
+                const boundedCost = Math.min(cost, maxCostLimit);
+                const y = padY - ((boundedCost - minCostLimit) / (maxCostLimit - minCostLimit)) * (padY - 30);
+                return {x, y};
+            }
+            
+            let dPm = "", dCm = "", dTotal = "";
+            
+            data.forEach((d, i) => {
+                const ptPm = transformCoords(d.t, d.pm);
+                const ptCm = transformCoords(d.t, d.cm);
+                const ptTotal = transformCoords(d.t, d.total);
+                
+                if (i === 0) {
+                    dPm += `M ${ptPm.x} ${ptPm.y}`;
+                    dCm += `M ${ptCm.x} ${ptCm.y}`;
+                    dTotal += `M ${ptTotal.x} ${ptTotal.y}`;
+                } else {
+                    dPm += ` L ${ptPm.x} ${ptPm.y}`;
+                    dCm += ` L ${ptCm.x} ${ptCm.y}`;
+                    dTotal += ` L ${ptTotal.x} ${ptTotal.y}`;
+                }
+            });
+            
+            document.getElementById('curve-pm').setAttribute('d', dPm);
+            document.getElementById('curve-cm').setAttribute('d', dCm);
+            document.getElementById('curve-total').setAttribute('d', dTotal);
+            
+            const optCoords = transformCoords(optTime, minCost);
+            const optLine = document.getElementById('opt-line');
+            optLine.setAttribute('x1', optCoords.x);
+            optLine.setAttribute('y1', 20);
+            optLine.setAttribute('x2', optCoords.x);
+            optLine.setAttribute('y2', padY);
+            
+            const optDot = document.getElementById('opt-dot');
+            optDot.setAttribute('cx', optCoords.x);
+            optDot.setAttribute('cy', optCoords.y);
+        }
+
+        // Slide 5 ROI Calculator Logic
+        function calculateROI() {
+            const downtime = parseFloat(document.getElementById('slider-roi-downtime').value);
+            const fleet = parseInt(document.getElementById('slider-roi-fleet').value);
+            
+            document.getElementById('roi-downtime-val').textContent = `$${downtime.toLocaleString()}/hr`;
+            document.getElementById('roi-fleet-val').textContent = `${fleet} unit${fleet > 1 ? 's' : ''}`;
+            
+            // Assume reliability alignment cuts average breakdown incidents from 6 failures to 2 per unit annually
+            const savings = (6 - 2) * 5.5 * downtime * fleet * 0.25; 
+            document.getElementById('roi-savings-display').textContent = `$${savings.toLocaleString(undefined, {maximumFractionDigits:0})}`;
+        }
+
+        // Support arrow keys for keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
